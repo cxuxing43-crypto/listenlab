@@ -1,11 +1,11 @@
 'use strict'
 const $=(sel,p=document)=>p.querySelector(sel), $$=(sel,p=document)=>[...p.querySelectorAll(sel)]
 const esc=x=>String(x??'').replace(/[&<>"']/g,v=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[v]))
-const main=$('#main'),modal=$('#modal'),num=n=>String(n).padStart(2,'0'),clock=x=>`${num(Math.floor(x/60))}:${num(Math.floor(x%60))}`, labels={read:'模仿跟读',retell:'脱稿复述',reply:'情境应答'}
+const main=$('#main'),modal=$('#modal'),num=n=>String(n).padStart(2,'0'),clock=x=>`${num(Math.floor(x/60))}:${num(Math.floor(x%60))}`, labels={read:'逐句影子跟读',retell:'脱稿复述',reply:'情境应答'}
 function notify(s){clearTimeout(toastTimer);$('#toast').textContent=s;$('#toast').classList.add('show');toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),3600)}
 const run=fn=>async e=>{try{await fn(e)}catch(x){if(modal.open){let el=$('.error',modal);if(!el){el=document.createElement('p');el.className='error';modal.append(el)}el.textContent=x.message;el.scrollIntoView({block:'nearest'})}else notify(x.message)}}
 const on=(s,fn,p=document)=>$$(s,p).forEach(b=>b.onclick=run(()=>fn(b)))
-function bindForm(f,fn){f.onsubmit=run(async e=>{e.preventDefault();let b=e.submitter||$('button[type=submit]',f);if(b&&b.id!=='deliver')b.disabled=true;try{await fn(Object.fromEntries(new FormData(f)),f)}finally{if(b&&b.id!=="deliver")b.disabled=false}})}
+function bindForm(f,fn){f.onsubmit=run(async e=>{e.preventDefault();let b=e.submitter||$('button[type=submit]',f);if(b&&b.id!=='deliver')b.disabled=true;try{await fn(Object.fromEntries(new FormData(f)),f,b)}finally{if(b&&b.id!=="deliver")b.disabled=false}})}
 function go(loc){if(location.hash==='#'+loc)route();else location.hash=loc}
 function btn(text,k='',cls='primary',extra=''){return `<button class="${cls}" ${extra}>${k?ic(k):''}${text}</button>`}
 function title(t,sub='',right=''){return `<div class="sectionTitle"><div><h1>${t}</h1>${sub?`<p class="muted">${sub}</p>`:''}</div>${right}</div>`}

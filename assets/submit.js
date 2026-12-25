@@ -47,40 +47,52 @@ async function mailDraft(file){
  parts.push('--'+boundary+'--\r\n')
  download(new File(parts,[file.name.slice(0,-5),'eml'].join('.'),{type:'message/rfc822'}))
 }
-function speaking(c,work){
- const prompts={read:`听原声，模仿停顿和重音，朗读整段。<details><summary>查看英文</summary><p>${c.lines.map(x=>esc(x.text)).join(' ')}</p></details>`,
+function speaking(c,work,downloadOnly=false,audio=null){
+ const prompts={read:`戴上耳机，听到一两个词就跟着说。跟紧原声的重音和停顿，不用等整句播完。
+  <div id="shadow" class="shadowBox">
+   <div class="line"><b id="shadowCount"></b><label class="inline"><input type="checkbox" id="hideShadow">隐藏英文</label></div>
+   <p id="shadowText" lang="en" aria-live="polite"></p>
+   <div class="shadowNav"><button id="shadowPrev" class="lite">上一句</button>
+   <button class="primary" id="shadowPlay" data-clip="0">播放本句</button>
+   <button id="shadowNext" class="lite">下一句</button></div>
+   <div class="inline"><button class="lite" id="shadowLoop" data-loop="0">${ic('repeat')} 循环本句</button>
+   <button id="shadowChain" class="lite">${ic('play')} 逐句连练</button></div>
+   <small>可直接练习。想留下录音时，先点「开始录音」，再播放本句或逐句连练，最后点「结束录音」。</small>
+  </div>`,
   retell:`只看关键词，用自己的话复述 30～60 秒。<p class="notice">${esc(c.keywords)}</p>`,
   reply:`${esc(c.role)}<details><summary>增加一点难度</summary><p>${esc(c.twist)}</p></details>`}
- work.innerHTML=`<div class="notice privacy">完成情境应答即可交作业。每段可录 3 分钟，也可以选取音频文件。请勿在录音中说出姓名、学校或联系方式。</div>`+
- Object.entries(labels).map(([k,title])=>`<section class="panel"><div class="line"><h2>${title}</h2><span class="state">${k==='reply'?'必做':'选做'}</span></div><div class="prompt">${prompts[k]}</div>
+ if(!downloadOnly)work.innerHTML=`<div class="notice privacy">口语全部选做，可不录音。每项可录 3 分钟或选择音频文件。请勿说出姓名、学校或联系方式。</div>`+
+ Object.entries(labels).map(([k,title])=>`<section class="panel"><div class="line"><h2>${title}</h2><span class="state">选做</span></div><div class="prompt">${prompts[k]}</div>
  <div class="recorder" data-record="${k}"><div class="inline"><button class="rec lite">${ic('mic')} 开始录音</button><span class="recTime">00:00</span>
  <label class="choose">选择音频<input aria-label="${title}选择音频" type="file" hidden accept="audio/*,.mp3,.m4a,.mp4,.wav,.webm,.ogg"></label></div>
  <div class="voicePreview"></div><small>支持 MP3、M4A、WAV、WebM、OGG，单段最多 15 MB。</small></div></section>`).join('')+
- `<section id="submission" class="panel submission"><div class="line"><h2>交本课作业</h2><span class="state">${ic('lock',14)} 仅教师可解密</span></div>
+ `<details class="panel"><summary>口语参考表达</summary><p>${esc(c.model)}</p></details>`
+ work.insertAdjacentHTML(downloadOnly?'afterbegin':'beforeend',`<section id="submission" class="panel submission"><div class="line"><h2>本课作业</h2><span class="state">${ic('lock',14)} 仅教师可解密</span></div>
  <p class="muted" id="bundleInfo"></p>
  <form autocomplete="off" class="sendForm">
- <label>学习代号<input id="code" maxlength="24" placeholder="例如 A017，请勿填写真实姓名" value="${esc(alias)}" required></label>
+ <label>学习代号<input id="code" maxlength="24" placeholder="例如 A017，留空可直接下载" value="${esc(alias)}"></label>
+ <small>交给老师时请用固定代号。仅自练可留空，系统会生成临时代号。</small>
  <p id="noticeText" class="muted"></p>
  <button id="deliver" class="primary" type="submit" disabled>${ic('send')} 一键发送作业</button>
- <p role="status" class="status" id="sendStatus"></p></form><div id="receipt"></div></section>
- <details class="panel"><summary>口语参考表达</summary><p>${esc(c.model)}</p></details>`
+ <p role="status" class="status" id="sendStatus"></p></form><div id="receipt"></div>
+ ${downloadOnly?`<a class="rowBtn optionalLink" href="#lesson/${c.id}/speak">选做 · 逐句影子跟读与口语录音 ${ic('arrow')}</a>`:''}</section>`)
  const status=$('#sendStatus'),send=$('#deliver'),code=$('#code'),receipt=$('#receipt')
  const mode='file'
  if(c.delivery)code.value=c.delivery.code
+ else if(c.enteredCode!==undefined)code.value=c.enteredCode
  function render(){
   const clips=Object.values(c.recordings)
-  $('#bundleInfo').textContent=`首听 ${c.p.first} 分　听写 ${c.p.dictation} 分　录音 ${clips.length} 段（${fmtSize(clips.reduce((n,x)=>n+x.size,0))}）`
+  $('#bundleInfo').textContent=`首听 ${c.p.first} 分　听写 ${c.p.dictation} 分　${clips.length?`已附录音 ${clips.length} 段（${fmtSize(clips.reduce((n,x)=>n+x.size,0))}）`:'未附录音（选做）'}`
   const d=c.delivery
   const done=d?.accepted||(d?.local&&mode==='local')
   send.disabled=!c.p.complete||!!activeRecording||working||!!done||mode==='checking'
-  const to=`<span class="mailaddr">${recipient}</span>`
-  const where={file:`先下载本次作业，再选一种方式发给 ${to}。`}
-  $('#noticeText').innerHTML=`${where[mode]}<br>加密文件包含本课作答、学习记录、收藏和录音。请只发给老师。`
-  const title=d?'重新下载本次作业':'下载本次作业'
+  const where={file:`下载的 .llab 文件保存在本机，不会自动发送。`}
+  $('#noticeText').innerHTML=`${where[mode]}<br>文件包含本课作答、学习记录、收藏及已添加的录音。`
+  const title=d?'重新下载到本地':'下载作业到本地'
   send.innerHTML=ic(done?'check':mode==='file'?'down':'send')+' '+title
   status.className='status'
-  status.textContent=activeRecording?'录音中，请先结束录音。':!c.p.complete?'还需要完成情境应答。':d?.accepted?'发信服务器已接收，不需要再手动发送。':
-   d?'已生成加密文件。请在邮箱中确认附件并发送。':'点击下载只会在本机生成文件。'
+  status.textContent=activeRecording?'录音中，请先结束录音。':!c.p.complete?'请先完成听力和听写。':d?.accepted?'发信服务器已接收，不需要再手动发送。':
+   d?'请在浏览器下载列表查看。需要交给老师时，再选下方的邮件方式。':''
   if(d?.error)status.classList.add('warn')
   receipt.replaceChildren()
   if(d&&!activeRecording)showReceipt(d)
@@ -93,7 +105,7 @@ function speaking(c,work){
   const f=d.file
   const {subject,body}=mailContent(f)
   const href='mailto:'+recipient+'?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(body)
-  const message=d.accepted?'邮件已交给发信服务器':d.local?'已保存至本机教师收件箱':'选择一种方式提交作业'
+  const message=d.accepted?'邮件已交给发信服务器':d.local?'已保存至本机教师收件箱':`邮件提交（可选） · ${recipient}`
   const options=`<div class="mailChoices">
     <div><button id="draft" class="primary">${ic('send')} 生成带附件的邮件</button>
     <small>收件人和作业已自动添加。用支持草稿的邮箱客户端打开下载的 .eml，检查附件后点发送。</small></div>
@@ -106,7 +118,7 @@ function speaking(c,work){
   <p class="status">${esc(f.name)} · ${fmtSize(f.size)}</p>
   ${d.accepted?'':d.local?`<details class="fallback"><summary>另发邮件给老师</summary><p>收件人　${recipient}</p>${options}</details>`:options}
   <div class="inline">
-  ${mode==='file'?'':`<button id="redownload" class="lite">${ic('down')} 重新下载</button>`}
+  ${mode==='file'&&!d.accepted?'':`<button id="redownload" class="lite">${ic('down')} 重新下载</button>`}
   <button id="finishSession" class="link">结束并清空本次练习</button></div>
   <small>确认交件后再清空。共用设备请同时删除下载的作业和草稿。</small></div>`
   on('#finishSession',clearSession)
@@ -127,11 +139,13 @@ function speaking(c,work){
    on('#share',async()=>{try{$('#mailHelp').textContent='选择邮件应用后，请填写收件人 '+recipient+' 并核对附件。';await navigator.share({files:[f],title:subject,text:'请发送到 '+recipient})}catch(err){if(err.name!=='AbortError')notify('无法分享，请改用下载。')}})
   }
  }
- code.oninput=()=>{if(c.delivery&&code.value.trim()!==c.delivery.code){revise(c);render()}}
- for(const el of $$('[data-record]'))attachRecorder(el,c,render)
- bindForm($('.sendForm'),async()=>{
+ code.oninput=()=>{c.enteredCode=code.value;if(c.delivery&&code.value.trim()!==c.delivery.code){revise(c);render()}}
+ for(const el of $$('[data-record]'))attachRecorder(el,c,render,audio)
+ bindForm($('.sendForm'),async(_data,_form,trigger)=>{
   if(working||activeRecording||!c.p.complete||c.delivery?.accepted||send.disabled)return
-  const student=code.value.trim()
+  const justDownload=true
+  const student=code.value.trim()||(justDownload?'练习-'+crypto.randomUUID().slice(0,6):'')
+  c.enteredCode=code.value=student
   if(!/^[a-zA-Z0-9\u4e00-\u9fff_-]{2,24}$/.test(student))throw Error('代号请用 2～24 位汉字、字母、数字、短横线或下划线。')
   alias=student
   working=true
@@ -151,7 +165,7 @@ function speaking(c,work){
  })
  render()
 }
-function attachRecorder(el,c,render){
+function attachRecorder(el,c,render,audio){
  const kind=el.dataset.record,b=$('.rec',el),file=$('input',el),area=$('.voicePreview',el),time=$('.recTime',el)
  let stream,rec,url,timer,alive=true
  function release(){clearInterval(timer);stream?.getTracks().forEach(t=>t.stop());if(activeRecording===el)activeRecording=null}
@@ -173,14 +187,14 @@ function attachRecorder(el,c,render){
   c.recordings[kind]=a;revise(c);show();render()
  }
  file.onchange=run(async()=>{if(!activeRecording)await use(file.files[0]);file.value=''})
- function ready(){release();if(!alive)return;b.innerHTML=ic('mic')+' '+(c.recordings[kind]?'重新录音':'开始录音');b.classList.remove('live');file.disabled=b.disabled=false;render()}
+ function ready(){if(kind==='read')audio?.stop();release();if(!alive)return;b.innerHTML=ic('mic')+' '+(c.recordings[kind]?'重新录音':'开始录音');b.classList.remove('live');file.disabled=b.disabled=false;render()}
  b.onclick=run(async()=>{
   if(rec?.state==='recording'){b.disabled=true;rec.stop();return}
   if(activeRecording)return notify('请先结束另一段录音。')
   if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)return notify('浏览器无法录音，可用系统录音后选择音频。')
   b.disabled=file.disabled=true;activeRecording=el;render()
   try{
-   $$('audio').forEach(a=>a.pause())
+   audio?.stop();$$('audio').forEach(a=>a.pause())
    stream=await navigator.mediaDevices.getUserMedia({audio:true})
    if(!alive){release();return}
    const chunks=[]

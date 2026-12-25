@@ -41,3 +41,18 @@ section#work>.panel h2{margin-bottom:0}.recorder .choose{text-decoration:underli
 .submission #mailHelp{background:#fff;padding:10px 13px;border-radius:10px;line-height:1.65;font-size:14px}
 .submission #share{margin:14px 0 0}
 @media(max-width:620px){.submission .mailChoices{grid-template-columns:1fr}}
+.shadowBox{margin:16px 0 0;padding:17px;background:#f5f8f3;border:1px solid #d9e7dc;border-radius:16px}
+.shadowBox.sounding{border-color:#318f77;background:#edf7ee}
+.shadowBox .line{font-size:14px;color:var(--forest)}
+.shadowBox .line label{cursor:pointer;gap:6px}
+.submission #saveOnly{width:100%;margin-top:10px;min-height:44px}
+#shadowText{font-size:21px;line-height:1.55;font-weight:600;margin:16px 0}
+.shadowNav{display:grid;grid-template-columns:1fr 1.35fr 1fr;gap:8px;margin:14px 0 10px}
+#work .shadowNav button{padding:11px 5px;font-size:14px;min-height:44px}
+#shadow>.inline{gap:8px}
+#work #shadow>.inline button{flex:1 1 100px;min-height:42px;font-size:14px}
+#shadow small{display:block;font-size:13px;line-height:1.65;margin-top:12px}
+.submission .optionalLink{color:var(--forest);border-top:1px solid #c4dfcf;padding:14px 0 0;margin:12px 0 0;justify-content:space-between;font-size:14px}
+.submission .status:empty{display:none}
+.submission .receipt strong{flex-wrap:wrap;overflow-wrap:anywhere}
+@media(max-width:520px){.shadowBox{padding:12px}#shadowText{font-size:18px}#work #shadow>.inline button{padding:10px 5px;font-size:13px}}

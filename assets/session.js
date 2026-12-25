@@ -4,7 +4,7 @@ let page='home', clean=[], toastTimer, flushActive=()=>{}, alias='', working=fal
 const courses=lessons.map(c=>({
  ...c, clips:c.lines,
  blanks:c.vocab.map(v=>({line:v.line,prompt:c.lines[v.line].text.replace(new RegExp(v.word.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'i'),'________')})),
- attempts:[],saved:[],events:[],recordings:{},p:{types:['reply'],steps:0,total:3,complete:false}
+ attempts:[],saved:[],events:[],recordings:{},p:{steps:0,total:2,complete:false}
 }))
 const findC=id=>courses.find(c=>String(c.id)===String(id))
 const openLesson=(id,tab='')=>go('lesson/'+id+'/'+tab)
@@ -12,8 +12,8 @@ const normalize=s=>s.normalize('NFKC').trim().toLowerCase().replaceAll('’',"'"
 const match=(c,k,a)=>k==='quiz'?c.questions.map((q,i)=>q.ans===a[i]):c.vocab.map((v,i)=>normalize(v.word)===normalize(a[i]))
 function revise(c){
  c.delivery=null
- c.p.steps=Number(!!c.quiz)+Number(!!c.dictAnswers)+Number(!!c.recordings.reply)
- c.p.complete=c.p.steps===3
+ c.p.steps=Number(!!c.quiz)+Number(!!c.dictAnswers)
+ c.p.complete=c.p.steps===c.p.total
 }
 function saveTry(c,kind,answers){
  if(kind==='dict'&&answers.some(s=>!s.trim()))throw Error('请填完听写内容。')
@@ -50,14 +50,14 @@ function collectNotes(){
  return out
 }
 function showResume(){
- $('#resume').innerHTML=courses.filter(c=>c.p.complete).map(c=>`<a class="rowBtn panel" href="#lesson/${c.id}/speak">${esc(c.title)} · ${c.delivery?.accepted?'邮件已交给发信服务器':c.delivery?'查看交件方式':'去交作业'} ${ic('arrow')}</a>`).join('')
+ $('#resume').innerHTML=courses.filter(c=>c.p.complete).map(c=>`<a class="rowBtn panel" href="#lesson/${c.id}/dict">${esc(c.title)} · ${c.delivery?.accepted?'邮件已交给发信服务器':c.delivery?'查看交件方式':'下载作业'} ${ic('arrow')}</a>`).join('')
 }
 function nav(){
  const links=[['home','学习首页','home'],['library','课程中心','grid'],['notebook','错题与收藏','star'],['files','资料下载','down']]
  $('#header').innerHTML=`<div class="wrap nav"><a href="#home" class="brand"><img alt="" src="assets/mark.svg">ListenLab</a><nav>${links.map(([k,v,icon])=>`<a href="#${k}" class="${page===k||page==='lesson'&&k==='library'?'active':''}">${ic(icon,17)}${v}</a>`).join('')}</nav><button id="account" class="lite">${ic('lock',16)} 本次练习</button></div>`
  on('#account',()=>{
   pop('本次练习',`<p>答题、收藏和录音仅暂存在当前页面。刷新或关闭会丢失，请先下载加密作业。共用设备请在交卷后清空。</p>
-   ${courses.filter(c=>c.attempts.length).map(c=>`<a href="#lesson/${c.id}/${c.p.complete?'speak':''}" class="rowBtn">${esc(c.title)} <span>${c.p.complete?'查看交件':'继续练习'} ${ic('right')}</span></a>`).join('')}
+   ${courses.filter(c=>c.attempts.length).map(c=>`<a href="#lesson/${c.id}/${c.p.complete?'dict':''}" class="rowBtn">${esc(c.title)} <span>${c.p.complete?'查看交件':'继续练习'} ${ic('right')}</span></a>`).join('')}
    <button class="lite full" id="clear">清空本次练习</button>`)
   on('#clear',clearSession)
  })
