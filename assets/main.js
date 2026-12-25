@@ -1,0 +1,69 @@
+'use strict'
+const $=(sel,p=document)=>p.querySelector(sel), $$=(sel,p=document)=>[...p.querySelectorAll(sel)]
+const esc=x=>String(x??'').replace(/[&<>"']/g,v=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[v]))
+const main=$('#main'),modal=$('#modal'),num=n=>String(n).padStart(2,'0'),clock=x=>`${num(Math.floor(x/60))}:${num(Math.floor(x%60))}`, labels={read:'模仿跟读',retell:'脱稿复述',reply:'情境应答'}
+function notify(s){clearTimeout(toastTimer);$('#toast').textContent=s;$('#toast').classList.add('show');toastTimer=setTimeout(()=>$('#toast').classList.remove('show'),3600)}
+const run=fn=>async e=>{try{await fn(e)}catch(x){if(modal.open){let el=$('.error',modal);if(!el){el=document.createElement('p');el.className='error';modal.append(el)}el.textContent=x.message;el.scrollIntoView({block:'nearest'})}else notify(x.message)}}
+const on=(s,fn,p=document)=>$$(s,p).forEach(b=>b.onclick=run(()=>fn(b)))
+function bindForm(f,fn){f.onsubmit=run(async e=>{e.preventDefault();let b=e.submitter||$('button[type=submit]',f);if(b&&b.id!=='deliver')b.disabled=true;try{await fn(Object.fromEntries(new FormData(f)),f)}finally{if(b&&b.id!=="deliver")b.disabled=false}})}
+function go(loc){if(location.hash==='#'+loc)route();else location.hash=loc}
+function btn(text,k='',cls='primary',extra=''){return `<button class="${cls}" ${extra}>${k?ic(k):''}${text}</button>`}
+function title(t,sub='',right=''){return `<div class="sectionTitle"><div><h1>${t}</h1>${sub?`<p class="muted">${sub}</p>`:''}</div>${right}</div>`}
+function empty(t){return `<div class="blank">${ic('book',30)}<p>${t}</p></div>`}
+function pop(t,body,wide=false){modal.className=wide?'wide':'';modal.innerHTML=`<div class="line"><h2>${t}</h2>${btn('','close','icon','id="closeModal" aria-label="关闭"')}</div>${body}`;if(!modal.open)modal.showModal();$('#closeModal').onclick=()=>modal.close()}
+modal.addEventListener('close',()=>{modal.querySelectorAll('audio').forEach(a=>a.pause());modal.innerHTML=''})
+const percent=p=>p?Math.round(100*p.steps/p.total):0
+function ring(p){return `<span class="state ${p.complete?'done':''}">${p.complete?'已完成':p.steps?'进行中':'待学习'}</span>`}
+function cards(items){
+ return `<div class="cards">${items.map(c=>`<button class="card" data-course="${c.id}"><div class="art art${c.id}"><span class="day">DAY ${num(c.id)}</span>${cover(c.id)}<span class="duration">${ic('wave',14)}${clock(Math.round(c.secs))}</span></div><div class="cardText"><div class="line"><h3 lang="en">${esc(c.en)}</h3>${ic('right',16)}</div><div class="line"><span class="muted">${esc(c.title)}</span>${c.p?ring(c.p):`<span class="level">${ic('bars',14)}${['基础','进阶','挑战'][c.level-1]}</span>`}</div>${c.p?`<div class="meter"><i style="width:${percent(c.p)}%"></i></div>`:''}</div></button>`).join('')}</div>`+(items.length?'':empty('这里还没有课程。'))
+}
+function wave(){
+ return `<div class="wave">${Array.from({length:54},(_,i)=>`<b style="height:${13+Math.abs(Math.round(75*Math.sin(i*1.79)*Math.sin(i*.19)))+i%4}%"></b>`).join('')}</div>`
+}
+function home(){
+ if(!courses.length){main.innerHTML=empty('暂无课程。');return}
+ const c=courses.find(x=>!x.p?.complete)||courses[0], count=courses.filter(x=>x.p?.complete).length
+ main.innerHTML=`<section class="hero"><div class="heroText"><div class="over"><span class="spark"></span>今日练习 <em></em> DAY ${num(c.id)}</div><h1 lang="en">${esc(c.en)}</h1><h2>${esc(c.title)}</h2><div class="meta"><span>${ic('book',16)}${esc(c.topic)}</span><span>${ic('clock',16)}约 15 分钟</span><span>${ic('bars',16)}${['基础','进阶','挑战'][c.level-1]}</span></div><div class="heroButtons"><button class="gold" data-course="${c.id}">${c.p?.complete?'再练一次':c.p?.steps?'继续练习':'开始练习'}${ic('arrow')}</button><button class="listen" aria-label="试听本课音频" id="sample"><i>${ic('play',15)}</i>${wave()}<small>${clock(Math.round(c.secs))}</small></button></div></div><img src="assets/hero.svg" alt="" class="heroArt"></section>
+ <div class="study"><strong>${count===courses.length?'本次练习已完成':'本次学习进度'}</strong><div class="meter"><i style="width:${count*100/courses.length}%"></i></div><span>已完成 ${count} / ${courses.length} 课</span></div>
+ <div id="resume"></div><div class="sectionTitle"><div class="inline"><h2>听说课程</h2><span class="count">${courses.length} 课</span></div><a href="#library" class="more">全部课程 ${ic('arrow',16)}</a></div>${cards(courses)}`
+ showResume()
+ const sample=$('#sample')
+ if(sample){
+ let a=new Audio('media/'+c.id+'.mp3')
+ clean.push(()=>a.pause())
+ sample.onclick=run(async()=>{if(a.paused){await a.play();eventLog(c.id,'播放','首页试听')}else a.pause()})
+ a.onplay=()=>{$('i',sample).innerHTML=ic('pause',14)}
+ a.onpause=()=>{$('i',sample).innerHTML=ic('play',14)}
+ a.ontimeupdate=()=>{$$('b',sample).forEach((b,i)=>b.classList.toggle('played',i/54<a.currentTime/a.duration));$('small',sample).textContent=clock(Math.max(0,Math.ceil(c.secs-a.currentTime)))}
+ }
+
+ on('[data-course]',b=>openLesson(b.dataset.course))
+}
+function library(){
+ main.innerHTML=title('课程中心','按难度筛选，或按课程标题和话题搜索。')+`<div class="filters"><div id="chips" class="tabs">${['全部','基础','进阶','挑战'].map((x,i)=>`<button data-level="${i}" class="${!i?'selected':''}">${x}</button>`).join('')}</div><label class="search">${ic('search')}<input id="query" placeholder="搜索课程" type="search"></label></div><section id="list"></section>`
+ let level=0
+ const show=()=>{let q=$('#query').value.toLowerCase();$('#list').innerHTML=cards(courses.filter(c=>(!level||c.level===level)&&[c.topic,c.title,c.en].join(' ').toLowerCase().includes(q)));on('[data-course]',b=>openLesson(b.dataset.course))}
+ on('[data-level]',b=>{level=+b.dataset.level;$$('[data-level]').forEach(x=>x.classList.toggle('selected',x===b));show()});$('#query').oninput=show;show()
+}
+function fileList(c){
+ let id=c.id
+ let types=[['questions','听力试题'],['english','纯英文原文'],['bilingual','中英对照'],['words','表达与搭配'],['practice','听写与口语']]
+
+ return `<div class="downloads"><div class="download"><span>${ic('listen')} 课程原声</span><a download href="media/${id}.mp3">MP3 ${ic('down',15)}</a></div>${types.map(([k,n])=>`<div class="download"><span>${ic('file')} ${n}</span><span>${['pdf','docx'].map(x=>`<a download href="files/${id}/${k}.${x}">${x==='pdf'?'PDF':'Word'} ${ic('down',15)}</a>`).join('')}</span></div>`).join('')}<a class="primary" download href="files/${id}/Lesson-${num(id)}.zip">${ic('down')} 打包下载整课资料</a></div>`
+}
+function files(){
+ main.innerHTML=title('资料下载','每课提供 MP3、可编辑 Word 和打印版 PDF。')+courses.map(c=>`<details class="panel"><summary>Day ${num(c.id)}　${esc(c.title)}</summary>${fileList(c)}</details>`).join('')
+}
+async function notebook(){
+ const items=collectNotes()
+ let types=['全部错题','听力错题','听写错题','收藏词句']
+ main.innerHTML=title('错题与收藏','本页只显示当前窗口里的练习。关闭前记得导出作业。')+`<div class="tabs">${types.map((x,i)=>btn(x,'',!i?'selected':'',`data-filter="${i}"`)).join('')}</div><div id="items"></div>`
+ function show(i){
+ let rows=items.filter(a=>[a.ok!==undefined,a.kind==='quiz',a.kind==='dict',a.ok===undefined][i])
+ $('#items').innerHTML=rows.map(a=>`<div class="panel"><div class="line"><small>${esc(a.title)}　${esc(a.skill||'收藏')}</small><span class="state">${a.ok?'已订正':a.kind==='quiz'||a.kind==='dict'?'待复习':'已收藏'}</span></div><h3>${esc(a.q)}</h3>${a.answer?`<p>${esc(a.answer)}</p>`:''}<button class="lite" data-redo="${a.c}/${a.ok===undefined?'lines':a.kind}/${a.i}">${ic('repeat')} ${a.ok===undefined?'回到精听':'重练本课'}</button></div>`).join('')||empty('还没有相应的内容。')
+ on('[data-redo]',b=>go('lesson/'+b.dataset.redo))
+ }
+ on('[data-filter]',b=>{$$('[data-filter]').forEach(x=>x.classList.toggle('selected',x===b));show(+b.dataset.filter)});show(0)
+}
+
+

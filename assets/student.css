@@ -1,0 +1,43 @@
+.submission{border:1px solid #b9d9c7;background:linear-gradient(140deg,#f7fbf6,#edf6ee)}
+.submission .state{padding:6px 11px}.submission .line h2{margin:0}
+.submission label{display:block;margin:16px 0 6px;font-weight:600}
+.submission input{width:100%;margin-top:7px;background:white}
+.submission .primary{margin-top:16px;min-height:50px;width:100%;font-size:16px}
+.submission .status{overflow-wrap:anywhere}
+.submission .muted{font-size:14px}
+.submission .confirm{font-size:14px;display:flex;align-items:start;gap:9px;cursor:pointer;font-weight:400}
+.submission input[type=checkbox]{flex:0 0 17px;width:17px;height:17px;margin-top:3px}
+.submission .receipt{border-top:1px solid #c4dfcf;padding-top:16px;margin-top:18px}
+.submission .receipt .inline{margin-top:15px}
+.recorder .voicePreview:empty{display:none}.rec.live{color:#fff;background:#a72d21}
+section#work>.panel h2{margin-bottom:0}.recorder .choose{text-decoration:underline;text-underline-offset:4px}
+.recorder .voicePreview .line{color:var(--green);font-size:14px}.recorder .voicePreview audio{margin-bottom:5px}
+.recorder .rec{min-width:120px}.notice.privacy{font-size:14px}
+#resume:empty{display:none}.submission a.lite{background:white}
+#work .mailaddr{word-break:break-all;font-weight:600}
+.readyTag{display:inline-flex;gap:6px;align-items:center;font-size:13px;color:#287151}
+.stages{flex-wrap:wrap}.recorder small{line-height:1.6}
+@media(max-width:490px){.tabs.stages{gap:3px}.tabs.stages button{padding:8px 5px;font-size:12px}
+ .submission .inline>.lite{flex:1 0 auto}.recorder .rec{min-width:auto}
+ .submission .line{align-items:start}.submission .primary{font-size:15px}
+ .practice .player .pad{min-width:0}.submission label input{font-size:16px}}
+@media(max-width:370px){.tabs.stages button{font-size:11px;padding:7px 3px}}
+[hidden]{display:none!important} .submission .receipt .link{margin-top:5px} .stages button{white-space:nowrap}
+.submission .status.warn{color:#893924;background:#fff3e2;padding:10px 12px;border-radius:12px}
+.submission .receipt .order{font-family:Consolas,monospace;color:#295d4c;letter-spacing:.5px}
+.submission .receipt small{display:block;margin:12px 0 0}
+.submission .receipt .fallback{border-top:1px solid #c4dfcf;padding-top:14px;margin-top:15px}
+.submission #sendStatus{font-size:14px}
+.submission .receipt>strong{font-size:17px}
+.submission .receipt .inline{justify-content:space-between}
+.submission #deliver:disabled{opacity:.75}
+.submission .mailaddr{white-space:nowrap;word-break:normal;display:inline-block}.submission .receipt .fallback summary{font-size:14px}
+.submission #deliver{scroll-margin-top:24px}
+.submission .receipt strong{display:flex;align-items:center;gap:7px}
+.submission .mailChoices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+#work .mailChoices .primary,#work .mailChoices .lite{width:100%;min-height:48px;margin:0;font-size:15px;padding:12px 8px;gap:6px}
+.submission .mailChoices small{margin:8px 0;color:#47645a;font-size:13px;line-height:1.65}
+.submission #mailHelp:empty{display:none}
+.submission #mailHelp{background:#fff;padding:10px 13px;border-radius:10px;line-height:1.65;font-size:14px}
+.submission #share{margin:14px 0 0}
+@media(max-width:620px){.submission .mailChoices{grid-template-columns:1fr}}
