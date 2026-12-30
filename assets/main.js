@@ -25,6 +25,10 @@ function home(){
  const c=courses.find(x=>!x.p?.complete)||courses[0], count=courses.filter(x=>x.p?.complete).length
  main.innerHTML=`<section class="hero"><div class="heroText"><div class="over"><span class="spark"></span>今日练习 <em></em> DAY ${num(c.id)}</div><h1 lang="en">${esc(c.en)}</h1><h2>${esc(c.title)}</h2><div class="meta"><span>${ic('book',16)}${esc(c.topic)}</span><span>${ic('clock',16)}约 15 分钟</span><span>${ic('bars',16)}${['基础','进阶','挑战'][c.level-1]}</span></div><div class="heroButtons"><button class="gold" data-course="${c.id}">${c.p?.complete?'再练一次':c.p?.steps?'继续练习':'开始练习'}${ic('arrow')}</button><button class="listen" aria-label="试听本课音频" id="sample"><i>${ic('play',15)}</i>${wave()}<small>${clock(Math.round(c.secs))}</small></button></div></div><img src="assets/hero.svg" alt="" class="heroArt"></section>
  <div class="study"><strong>${count===courses.length?'本次练习已完成':'本次学习进度'}</strong><div class="meter"><i style="width:${count*100/courses.length}%"></i></div><span>已完成 ${count} / ${courses.length} 课</span></div>
+ <a href="gaokao/" target="_blank" rel="noopener noreferrer" class="line" style="margin:18px 0;padding:16px clamp(14px,2.2vw,24px);background:var(--mint);border-radius:var(--radius);color:var(--forest);gap:12px">
+   <span class="inline" style="gap:6px 16px"><strong style="display:inline-flex;align-items:center;gap:9px;font-size:18px">${ic('wave',22)}高考听力</strong><span style="font-size:14px;font-weight:500">2025–2026 全国卷 · 3 套原卷 · 逐句跟读</span></span>
+   <span class="more" style="white-space:nowrap;margin-left:auto">进入练习 ${ic('arrow',17)}</span>
+ </a>
  <div id="resume"></div><div class="sectionTitle"><div class="inline"><h2>听说课程</h2><span class="count">${courses.length} 课</span></div><a href="#library" class="more">全部课程 ${ic('arrow',16)}</a></div>${cards(courses)}`
  showResume()
  const sample=$('#sample')
