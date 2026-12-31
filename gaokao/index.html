@@ -426,6 +426,38 @@ aside .fine{margin:14px 4px 0}
  .shadow-player{padding:13px 10px}
  .shadow-top{font-size:11px}
 }
+
+.score-actions,.delivery-buttons{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.send-score{min-height:46px;border-radius:30px;border:1px solid var(--green);padding:0 21px;font-size:15px;color:var(--green);font-weight:600}
+.send-score:hover{background:var(--paper)}
+#exam-delivery{max-height:min(90vh,90dvh);overscroll-behavior:contain}
+#exam-delivery .modal{padding:28px 30px}
+#exam-delivery .delivery-label{font-size:13px;margin:0 42px 8px 0;color:var(--quiet)}
+#exam-delivery h2{margin-bottom:16px}
+#exam-delivery label{display:block;font-size:15px;font-weight:bold}
+#exam-delivery input{width:100%;border:1px solid #9bac9e;color:var(--dark);border-radius:10px;background:white;padding:11px 13px;margin:8px 0;font-size:16px}
+#exam-delivery small,#exam-delivery p{display:block;font-size:14px;line-height:1.6;color:var(--quiet);overflow-wrap:anywhere}
+#exam-delivery small{font-size:13px}
+#exam-delivery [hidden]{display:none}
+#exam-delivery #exam-download{width:100%;margin-top:14px;min-height:43px}
+#exam-delivery #delivery-status{color:var(--green);font-weight:600}
+#exam-delivery #delivery-status:empty,#exam-delivery #delivery-help:empty{display:none}
+#exam-delivery form:has([aria-invalid]) + #delivery-status{color:var(--accent)}
+#delivery-next{background:var(--soft);border-radius:12px;padding:16px;margin:12px 0 0}
+#delivery-next p{margin:6px 0 0}
+.delivery-buttons{margin-top:12px;flex-direction:column;gap:5px}
+.delivery-buttons>*{display:flex;justify-content:center;align-items:center;padding:9px 10px;min-height:40px;width:100%;border-radius:24px;color:var(--green);font-size:14px;text-align:center;font-weight:600}
+.delivery-buttons>*:hover,.delivery-buttons #exam-draft{background:var(--paper)}
+.delivery-note{margin-top:14px}
+@media(max-width:700px){
+ .score-actions{width:100%;display:grid;grid-template-columns:auto auto;gap:8px}
+ .score-actions .mainbtn,.send-score{padding:0 9px;font-size:14px;min-height:42px;gap:4px}
+ #exam-delivery .modal{padding:24px 20px}
+}
+@media(max-width:365px){
+ .score-actions{grid-template-columns:1fr}
+}
+@media print{.send-score{display:none}}
 </style>
 </head>
 <body>
@@ -440,7 +472,7 @@ aside .fine{margin:14px 4px 0}
 <footer class="wrap"><span>听说之间　<i>ListenLab</i></span><a href="../" id="backtop">返回课程首页</a></footer>
 <dialog id="aboutbox" aria-labelledby="abouttitle"><div class="modal"><button class="exit" aria-label="关闭"></button><div class="eyebrow">ABOUT</div><h2 id="abouttitle">关于听说之间</h2>
 <p>这本小集子，写的是日常生活里的英语。一场快要散场的球赛，一只走不准的闹钟，一杯白水。有时，一个词就够讲一个故事。</p><p>七篇短文均为虚构故事，文字与插图由 AI 辅助创作。英文和中文可以对照着读，也可以把中文折起来，听一遍英文。</p>
-<h3>阅读和朗读</h3><p>朗读只使用浏览器列出的本机英语语音。没有可用语音时，仍可阅读和保存文字。网页不调用麦克风，也不收集或上传阅读记录。</p><h3>高考听力</h3><p>播放整卷录音，按原卷作答。交卷后可核对答案、逐句跟读。另有本站编写的听写填空。各卷附来源，答题内容只保留到本次页面关闭或刷新。</p></div></dialog>
+<h3>阅读和朗读</h3><p>朗读只使用浏览器列出的本机英语语音。没有可用语音时，仍可阅读和保存文字。网页不调用麦克风，也不收集或上传阅读记录。</p><h3>高考听力</h3><p>播放整卷录音，按原卷作答。交卷后可核对答案、逐句跟读。另有本站编写的听写填空。作答在本页暂存，刷新后清空。交卷不会发信。需要提交时，下载加密作业并自行发给老师。</p></div></dialog>
 <dialog id="searchbox" aria-labelledby="searchtitle"><div class="modal"><button class="exit" aria-label="关闭"></button><h2 id="searchtitle">搜索随笔</h2>
 <input id="query" aria-label="搜索标题或正文" placeholder="试试「雪」或 pencil" type="search" autocomplete="off" maxlength="100">
 <div id="results" aria-live="polite"></div></div></dialog>
@@ -597,6 +629,151 @@ const listening = (()=>{
   const states=new Map();
   const training=(()=>{
   const attempts=new Map();
+  const submission=(()=>{
+  // Same LLAB1 envelope and recipient as the seven courses.
+  const {email,key}={"key":"MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAnVjGCaaVBEYiwoZtkUO7ylKWBiUefwgxemrsQ+hyDt3AjJF+8hi4QlLarmo8pUR1sPFk4udsFsUeQ9UgAr4aTqsND8ts3bsQDi5CsBdSJUjwyzOGAJ63GSLcfjuih1VEOrrOIWpexvfeJNG5PkgoyofTNkKm4X/cYG4zwdAYMxl8U9sTiZMGRksTuHr323pf1qUwSSsKdgVuFMy5c06ljrx5TVN0pBuFc7XmImjuyVfa6WiNLee6QcuFWd3A37o4ZPmDLbU2PmsGEOfKfh2FMVjXPi69f+pjRztljwYRYJq4R6qMFPixDHnawZYVE3mnK1jCrPBhEWNQV4nJ/gfcRruodXZBpO5JgOX0Gg9Ilme+3Jyt0KG2Qrj/WUSiWYRnYd+oxySbLpSmRflxOs247EiECA0ZOIFejDfZLXdDf8pg2Mc5nKvb9SR7GK8ZuOkd0Q5uAsYTNwam/nD2JaftE1iP4d7oNt9469BrvV6uHiL4nLRDvEpvP93eyvPcoRg3AgMBAAE=","email":"3121784374@qq.com"};
+  const encoder=new TextEncoder();
+  const magic=encoder.encode('LLAB1\n');
+  async function seal(p,state,code){
+    if(!window.crypto?.subtle || !crypto.randomUUID)throw Error('crypto');
+    const id=crypto.randomUUID();
+    const data=encoder.encode(JSON.stringify({
+      version:1,kind:'gaokao',revision:1,id,code,paper:p.id,at:state.gradedAt,
+      answers:state.picks.map(x=>['A','B','C'].indexOf(x))
+    }));
+    const plain=new Uint8Array(data.length+4);
+    new DataView(plain.buffer).setUint32(0,data.length);
+    plain.set(data,4);
+    const rsa=await crypto.subtle.importKey('spki',Uint8Array.from(atob(key),c=>c.charCodeAt(0)),
+      {name:'RSA-OAEP',hash:'SHA-256'},false,['wrapKey']);
+    const secret=await crypto.subtle.generateKey({name:'AES-GCM',length:256},true,['encrypt']);
+    const wrapped=await crypto.subtle.wrapKey('raw',secret,rsa,{name:'RSA-OAEP'});
+    const iv=crypto.getRandomValues(new Uint8Array(12));
+    const sealed=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:magic},secret,plain);
+    return new File([magic,wrapped,iv,sealed],'ListenLab-'+id.slice(0,12)+'.llab',{type:'application/octet-stream'});
+  }
+  function save(file){
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(file);a.download=file.name;
+    document.body.append(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+  }
+  const title='ListenLab 高考听力作业';
+  const message='老师好，请查收附件中的加密作业。';
+  function base64(bytes){
+    return btoa(String.fromCharCode(...bytes));
+  }
+  async function draft(file){
+    // This fixed-size exam contains just 20 selections, never audio.
+    const boundary='LLab-'+crypto.randomUUID();
+    const attachment=base64(new Uint8Array(await file.arrayBuffer())).match(/.{1,76}/g);
+    const lines=['X-Unsent: 1','To: '+email,'Subject: =?UTF-8?B?'+base64(encoder.encode(title))+'?=',
+      'MIME-Version: 1.0','Content-Type: multipart/mixed; boundary="'+boundary+'"','',
+      '--'+boundary,'Content-Type: text/plain; charset=utf-8','Content-Transfer-Encoding: base64','',
+      base64(encoder.encode(message)), '', '--'+boundary,
+      'Content-Type: application/octet-stream; name="'+file.name+'"',
+      'Content-Disposition: attachment; filename="'+file.name+'"','Content-Transfer-Encoding: base64','',
+      ...attachment,'--'+boundary+'--',''];
+    save(new File([lines.join('\r\n')],file.name.replace(/\.llab$/,'.eml'),{type:'message/rfc822'}));
+  }
+  return function mount(station,p,state,halt){
+    if(!state.graded)return;
+    const dialog=document.createElement('dialog');
+    dialog.id='exam-delivery';
+    dialog.setAttribute('aria-labelledby','delivery-title');
+    dialog.innerHTML='<div class="modal">'+
+      '<button class="exit" type="button" aria-label="关闭提交窗口">'+icon('close')+'</button>'+
+      '<div class="delivery-label">'+p.title+' · 英语听力</div>'+
+      '<h2 id="delivery-title">提交给老师</h2>'+
+      '<form autocomplete="off" novalidate>'+
+        '<label for="exam-code">学习代号</label>'+
+        '<input id="exam-code" type="text" placeholder="例如 A017" maxlength="24" required autocomplete="off" spellcheck="false" aria-describedby="code-hint">'+
+        '<small id="code-hint">用老师分配的固定代号，不填写姓名或联系方式。</small>'+
+        '<p id="delivery-privacy">仅加密代号、试卷、交卷时间和 20 题作答。老师导入后可查看得分、错题与漏答，不附录音。</p>'+
+        '<button id="exam-download" type="submit" class="mainbtn">'+icon('download')+'<span>加密并下载作业</span></button>'+
+      '</form>'+
+      '<p id="delivery-status" role="status" aria-live="polite"></p>'+
+      '<section id="delivery-next" hidden>'+
+        '<b>将加密附件发送给老师</b>'+
+        '<p>收件人　<span id="exam-recipient"></span><br>附件　<span id="exam-file"></span></p>'+
+        '<div class="delivery-buttons"><button id="exam-draft" type="button">生成带附件的邮件草稿</button>'+
+        '<a id="exam-mail" target="_blank" rel="noopener noreferrer">打开邮箱，手动添加附件</a>'+
+        '<button id="exam-share" type="button" hidden>通过系统分享附件</button></div>'+
+        '<p id="delivery-help" role="status"></p>'+
+      '</section>'+
+      '<small class="delivery-note">下载不会自动发送。发件地址对老师和邮件服务商可见。共用设备上请退出邮箱、清理下载并关闭练习页。</small>'+
+      '</div>';
+    station.append(dialog);
+    const find=s=>dialog.querySelector(s);
+    const input=find('#exam-code'),saveButton=find('#exam-download'),next=find('#delivery-next');
+    const feedback=find('#delivery-status'),help=find('#delivery-help'),share=find('#exam-share');
+    const mail=find('#exam-mail'),eml=find('#exam-draft');
+    input.value=state.deliveryCode||'';
+    find('#exam-recipient').textContent=email;
+    mail.href='mailto:'+email+'?subject='+encodeURIComponent(title)+'&body='+encodeURIComponent(message);
+    function show(file){
+      next.hidden=!file;
+      saveButton.querySelector('span').textContent=file?'重新下载加密作业':'加密并下载作业';
+      help.textContent='';
+      feedback.textContent='';
+      find('#exam-file').textContent=file?.name||'';
+      if(!file)return;
+      feedback.textContent='已生成加密附件。请在邮箱确认发送。';
+      share.hidden=true;
+      try{share.hidden=!(navigator.share&&navigator.canShare?.({files:[file]}))}catch{}
+      eml.onclick=async()=>{
+        try{
+          await draft(file);
+          help.textContent='请打开下载的 .eml 草稿，核对收件人和附件，点发送。如只能预览，请手动附上 .llab。';
+        }catch{help.textContent='草稿未能生成。请打开邮箱，手动添加 .llab 附件。'}
+      };
+      mail.onclick=()=>{help.textContent='请手动添加 '+file.name+' 并发送。若没有弹出邮箱，请自行写信给上方收件人。'};
+      share.onclick=async()=>{
+        try{
+          help.textContent='请选择邮箱应用，核对老师的收件地址并发送。';
+          await navigator.share({files:[file],title,text:'请发送至 '+email});
+        }catch(e){help.textContent=e.name==='AbortError'?'已取消分享。':'分享不可用，请在邮箱手动添加附件。'}
+      };
+    }
+    input.oninput=()=>{
+      state.deliveryCode=input.value.trim();
+      input.removeAttribute('aria-invalid');
+      show(state.delivery?.code===state.deliveryCode ? state.delivery.file : null);
+    };
+    find('form').onsubmit=async event=>{
+      event.preventDefault();
+      if(saveButton.disabled)return;
+      const code=input.value.trim();
+      if(!/^[A-Za-z0-9\u4e00-\u9fff_-]{2,24}$/.test(code)){
+        feedback.textContent='请输入 2～24 位学习代号，可用字母、数字、汉字、短横线或下划线。';
+        input.setAttribute('aria-invalid','true');input.focus();return;
+      }
+      state.deliveryCode=code;
+      saveButton.disabled=input.disabled=true;
+      feedback.textContent='正在本机加密…';
+      try{
+        if(state.delivery?.code!==code){
+          const file=await seal(p,state,code);
+          state.delivery={code,file};
+        }
+        if(!dialog.open||!dialog.isConnected)return;
+        save(state.delivery.file);
+        show(state.delivery.file);
+        next.scrollIntoView({block:'nearest'});
+      }catch{
+        feedback.textContent='未能下载加密作业。请用支持安全加密的新版浏览器打开本站再试。';
+      }finally{saveButton.disabled=input.disabled=false}
+    };
+    station.querySelector('#send-score').onclick=()=>{
+      halt();
+      show(state.delivery?.code===input.value.trim() ? state.delivery.file : null);
+      dialog.showModal();
+      if(!state.delivery)input.focus();
+    };
+    find('.exit').onclick=()=>dialog.close();
+    dialog.addEventListener('click',event=>{if(event.target===dialog)dialog.close()});
+  };
+})();
   let last=papers[0].id, detach=null;
   const $all=s=>[...root.querySelectorAll(s)];
   const letters=['A','B','C'];
@@ -720,7 +897,10 @@ const listening = (()=>{
         ${graded?`<div class="scorebar">
           <div><small>${p.title} · 听力得分</small><div><strong>${score*1.5}</strong> / 30 分</div></div>
           <p>答对 ${score} 题　答错 ${count()-score} 题　漏答 ${20-count()} 题</p>
-          <a id="start-shadow" class="mainbtn inline" href="${go(0,0)}">开始影子跟读 ${icon('arrow',17)}</a></div>`:''}
+          <div class="score-actions">
+            <button id="send-score" class="send-score" type="button">提交给老师</button>
+            <a id="start-shadow" class="mainbtn inline" href="${go(0,0)}">开始影子跟读 ${icon('arrow',17)}</a>
+          </div></div>`:''}
         <div class="paper-audio">${controls}</div>
         <div class="paper-body">
           <aside class="answer-card">
@@ -767,20 +947,21 @@ const listening = (()=>{
         halt();
         $('#verifytitle').textContent=reset?'重新做这套题？':missing?'还有 '+missing+' 题未作答':'确认交卷？';
         $('#verifytext').textContent=reset?'本次答题和成绩将被清空，其他试卷和听写笔记不受影响。':
-          '已答 '+count()+' / 20 题。'+(missing?'未作答题目计 0 分。':'')+'交卷后显示得分与答案，可进入逐句跟读。';
+          '已答 '+count()+' / 20 题。'+(missing?'未作答题目计 0 分。':'')+'交卷后可查看答案、跟读或提交给老师。交卷不会自动发送。';
         $('#confirm').textContent=reset?'清空并重做':'确认交卷';
         $('#cancel').textContent=reset?'保留成绩':'继续答题';
         $('#cancel').onclick=()=>dialog.close('cancel');
         $('#confirm').onclick=()=>{
           dialog.close('confirm');
           if(reset)attempts.delete(p.id);
-          else state.graded=true;
+          else {state.graded=true;state.gradedAt=Date.now()}
           stop();render();window.scrollTo(0,0);
         };
         dialog.onclose=()=>{if(alive&&wasPlaying)startAudio()};
         dialog.showModal();
       }
       if(graded){
+        submission(station,p,state,halt);
         $('#retry-paper').onclick=()=>ask(true);
         if(first)$('#first-error').onclick=()=>jump(first.number);
       }else $all('.submit').forEach(btn=>btn.onclick=()=>ask(false));
