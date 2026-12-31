@@ -15,7 +15,7 @@ modal.addEventListener('close',()=>{modal.querySelectorAll('audio').forEach(a=>a
 const percent=p=>p?Math.round(100*p.steps/p.total):0
 function ring(p){return `<span class="state ${p.complete?'done':''}">${p.complete?'已完成':p.steps?'进行中':'待学习'}</span>`}
 function cards(items){
- return `<div class="cards">${items.map(c=>`<button class="card" data-course="${c.id}"><div class="art art${c.id}"><span class="day">DAY ${num(c.id)}</span>${cover(c.id)}<span class="duration">${ic('wave',14)}${clock(Math.round(c.secs))}</span></div><div class="cardText"><div class="line"><h3 lang="en">${esc(c.en)}</h3>${ic('right',16)}</div><div class="line"><span class="muted">${esc(c.title)}</span>${c.p?ring(c.p):`<span class="level">${ic('bars',14)}${['基础','进阶','挑战'][c.level-1]}</span>`}</div>${c.p?`<div class="meter"><i style="width:${percent(c.p)}%"></i></div>`:''}</div></button>`).join('')}</div>`+(items.length?'':empty('这里还没有课程。'))
+ return `<div class="cards">${items.map(c=>`<button class="card" data-course="${c.id}"><div class="art art${c.id}"><span class="day">DAY ${num(c.id)}</span>${cover(c.id)}<span class="duration">${ic('wave',14)}${clock(Math.round(c.secs))}</span></div><div class="cardText">${seniorInfo[c.id]&&location.hash==='#library/senior'?`<small class="scene">${esc(seniorInfo[c.id].who)} · ${esc(seniorGroups[seniorInfo[c.id].group])}</small>`:''}<div class="line"><h3 lang="en">${esc(c.en)}</h3>${ic('right',16)}</div><div class="line"><span class="muted">${esc(c.title)}</span>${c.p?ring(c.p):`<span class="level">${ic('bars',14)}${['基础','进阶','挑战'][c.level-1]}</span>`}</div>${c.p?`<div class="meter"><i style="width:${percent(c.p)}%"></i></div>`:''}</div></button>`).join('')}</div>`+(items.length?'':empty('这里还没有课程。'))
 }
 function wave(){
  return `<div class="wave">${Array.from({length:54},(_,i)=>`<b style="height:${13+Math.abs(Math.round(75*Math.sin(i*1.79)*Math.sin(i*.19)))+i%4}%"></b>`).join('')}</div>`
@@ -29,6 +29,7 @@ function home(){
    <span class="inline" style="gap:6px 16px"><strong style="display:inline-flex;align-items:center;gap:9px;font-size:18px">${ic('wave',22)}高考听力</strong><span style="font-size:14px;font-weight:500">2025–2026 全国卷 · 3 套原卷 · 逐句跟读</span></span>
    <span class="more" style="white-space:nowrap;margin-left:auto">进入练习 ${ic('arrow',17)}</span>
  </a>
+ <a href="#library/senior" class="line seniorEntry"><span class="inline"><strong>${ic('listen',22)}高三专题听力</strong><span>DAY 08–24　·　17 课　·　按考点选练</span></span><span class="more">进入专题 ${ic('arrow',17)}</span></a>
  <div id="resume"></div><div class="sectionTitle"><div class="inline"><h2>听说课程</h2><span class="count">${courses.length} 课</span></div><a href="#library" class="more">全部课程 ${ic('arrow',16)}</a></div>${cards(courses)}`
  showResume()
  const sample=$('#sample')
@@ -44,9 +45,10 @@ function home(){
  on('[data-course]',b=>openLesson(b.dataset.course))
 }
 function library(){
- main.innerHTML=title('课程中心','按难度筛选，或按课程标题和话题搜索。')+`<div class="filters"><div id="chips" class="tabs">${['全部','基础','进阶','挑战'].map((x,i)=>`<button data-level="${i}" class="${!i?'selected':''}">${x}</button>`).join('')}</div><label class="search">${ic('search')}<input id="query" placeholder="搜索课程" type="search"></label></div><section id="list"></section>`
+ if(location.hash==='#library/senior')return seniorLibrary()
+ main.innerHTML=title('课程中心','按难度筛选，或按课程标题和话题搜索。','<a class="more" href="#library/senior">高三专题听力 '+ic('arrow',16)+'</a>')+`<div class="filters"><div id="chips" class="tabs">${['全部','基础','进阶','挑战'].map((x,i)=>`<button data-level="${i}" class="${!i?'selected':''}">${x}</button>`).join('')}</div><label class="search">${ic('search')}<input id="query" placeholder="搜索课程" type="search"></label></div><section id="list"></section>`
  let level=0
- const show=()=>{let q=$('#query').value.toLowerCase();$('#list').innerHTML=cards(courses.filter(c=>(!level||c.level===level)&&[c.topic,c.title,c.en].join(' ').toLowerCase().includes(q)));on('[data-course]',b=>openLesson(b.dataset.course))}
+ const show=()=>{let q=$('#query').value.toLowerCase();$('#list').innerHTML=cards(courses.filter(c=>(!level||c.level===level)&&[num(c.id),c.topic,c.title,c.en].join(' ').toLowerCase().includes(q)));on('[data-course]',b=>openLesson(b.dataset.course))}
  on('[data-level]',b=>{level=+b.dataset.level;$$('[data-level]').forEach(x=>x.classList.toggle('selected',x===b));show()});$('#query').oninput=show;show()
 }
 function fileList(c){
@@ -70,4 +72,123 @@ async function notebook(){
  on('[data-filter]',b=>{$$('[data-filter]').forEach(x=>x.classList.toggle('selected',x===b));show(+b.dataset.filter)});show(0)
 }
 
-
+const seniorInfo={
+ "8": {
+  "group": 2,
+  "who": "同学对话"
+ },
+ "9": {
+  "group": 1,
+  "who": "校园广播"
+ },
+ "10": {
+  "group": 1,
+  "who": "同学对话"
+ },
+ "11": {
+  "group": 1,
+  "who": "校园新闻"
+ },
+ "12": {
+  "group": 2,
+  "who": "编辑部简报"
+ },
+ "13": {
+  "group": 2,
+  "who": "博物馆导览"
+ },
+ "14": {
+  "group": 2,
+  "who": "学生来稿"
+ },
+ "15": {
+  "group": 3,
+  "who": "社团发言"
+ },
+ "16": {
+  "group": 2,
+  "who": "校园访谈"
+ },
+ "17": {
+  "group": 1,
+  "who": "美术社讲评"
+ },
+ "18": {
+  "group": 3,
+  "who": "语音留言"
+ },
+ "19": {
+  "group": 3,
+  "who": "行前通知"
+ },
+ "20": {
+  "group": 3,
+  "who": "家庭对话"
+ },
+ "21": {
+  "group": 2,
+  "who": "社团通知"
+ },
+ "22": {
+  "group": 4,
+  "who": "同学对话"
+ },
+ "23": {
+  "group": 4,
+  "who": "学生故事"
+ },
+ "24": {
+  "group": 4,
+  "who": "社区广播"
+ }
+}
+const seniorGroups=['全部','数字与细节','推断与态度','计划与变化','习语与语境']
+function seniorLibrary(){
+ const items=courses.filter(c=>seniorInfo[c.id])
+ main.innerHTML=''+title('高三专题听力','原创模拟 · AI 配音。每课 4 道选择题、3 处听写，口语和写作选做。','<a class="more" href="#library">全部课程 '+ic('arrow',16)+'</a>')+
+ `<div class="filters seniorTools"><div class="tabs" id="seniorTopics">${seniorGroups.map((t,i)=>`<button data-scope="${i}" aria-pressed="${!i}" class="${i?'':'selected'}">${t}</button>`).join('')}</div>
+ <label class="search">${ic('search')}<input id="query" aria-label="搜索专题课程" placeholder="搜索课名、话题或场景" type="search"></label></div>
+ <div class="line"><small role="status" id="seniorCount"></small><a href="#files" class="more">资料下载 ${ic('down',16)}</a></div>
+ <section id="list" class="seniorGrid"></section>`
+ let focus=0
+ const show=()=>{
+  const q=$('#query').value.trim().toLowerCase()
+  const result=items.filter(c=>{
+   const s=seniorInfo[c.id]
+   return (!focus||s.group===focus)&&[num(c.id),c.topic,c.title,c.en,s.who,seniorGroups[s.group]].join(' ').toLowerCase().includes(q)
+  })
+  $('#seniorCount').textContent=`共 ${result.length} 课　/　DAY 08 – 24`
+  $('#list').innerHTML=result.length?cards(result):empty('没有匹配的课程，试试其他关键词。')
+  on('[data-course]',b=>openLesson(b.dataset.course))
+ }
+ on('[data-scope]',b=>{
+  focus=+b.dataset.scope
+  $$('[data-scope]').forEach(x=>{x.classList.toggle('selected',x===b);x.setAttribute('aria-pressed',String(x===b))})
+  show()
+ })
+ $('#query').oninput=show;show()
+}
+function extension(c,work){
+ const box=document.createElement('section')
+ box.className='panel extension'
+ box.innerHTML=`<h2>情境应答计时</h2><p>准备 30 秒，再用英语说 60 秒。计时不会开启麦克风。</p><div class="inline"><button class="lite" type="button" id="startOral">开始准备</button><b id="oralTime">00:30</b><span id="phase" role="status"></span></div>
+ <h2>听后写作</h2><p>${esc(c.writing)}</p><p class="muted">自查　${esc(c.rubric)}</p>`
+ work.insertBefore(box,$('#submission'))
+ const b=$('#startOral'),phase=$('#phase'),time=$('#oralTime')
+ let interval
+ const stop=()=>{clearInterval(interval);interval=null}
+ b.onclick=()=>{
+  if(interval){stop();b.textContent='重新开始';phase.textContent='已停止';return}
+  const end=Date.now()+90000
+  b.textContent='停止计时'
+  const tick=()=>{
+   const t=Math.max(0,Math.ceil((end-Date.now())/1000))
+   const state=t>60?'准备中':t?'请开口说':'时间到'
+   if(phase.textContent!==state)phase.textContent=state
+   time.textContent=clock(t>60?t-60:t)
+   if(!t){stop();b.textContent='再来一次'}
+  }
+  interval=setInterval(tick,250);tick()
+ }
+ clean.push(stop)
+}
